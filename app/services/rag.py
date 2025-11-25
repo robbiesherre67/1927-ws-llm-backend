@@ -1,25 +1,26 @@
-from app.services.supabase_client import supabase_query
-from app.services.openai_client import openai_chat
+from app.services.supabase_client import supabase
+from app.services.openai_client import embed_text, chat_complete
 
-def rag_pipeline(question: str) -> str:
-    # Retrieve top-k relevant chunks
-    docs = supabase_query(question, top_k=5)
-
-    # Join chunks into a context block
-    context = "\n\n".join([d["content"] for d in docs]) if docs else ""
-
-    system_prompt = """
-You are a strict factual assistant for questions about the 1927 World Series.
-Rules:
-- Only answer using the provided CONTEXT.
-- If the answer is not in the context, say:
-  'This information is not available in the 1927 World Series dataset.'
-- Never guess.
-- Never hallucinate.
+SYSTEM_PROMPT = """
+You are a historian of the 1927 World Series.
+Only answer using retrieved context. If the context does not contain the answer, say so.
 """
 
-    # Get LLM answer
-    answer = openai_chat(system_prompt, context, question)
+def ask_rag(question: str) -> str:
+    q_emb = embed_text(question)
 
-    # IMPORTANT — must return a STRING, not a dict
-    return answer
+    matches = (
+        supabase.rpc("match_documents", {
+            "query_embedding": q_emb,
+            "match_count": 5
+        })
+        .execute()
+    )
+
+    docs = matches.data or []
+
+    context = "\n".join([d["content"] for d in docs])
+
+    final_answer = chat_complete(SYSTEM_PROMPT, context, question)
+
+    return final_answer

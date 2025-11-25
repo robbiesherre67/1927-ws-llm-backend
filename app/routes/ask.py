@@ -1,10 +1,10 @@
 from fastapi import APIRouter
-from app.models.schemas import AskRequest, AskResponse
-from app.services.rag import rag_pipeline
+from app.models.ask_models import AskRequest, AskResponse
+from app.services.rag import ask_rag
 
-router = APIRouter()
+router = APIRouter(prefix="/ask")
 
 @router.post("/", response_model=AskResponse)
 def ask_question(payload: AskRequest):
-    answer = rag_pipeline(payload.question)
+    answer = ask_rag(payload.question)
     return AskResponse(answer=answer)

@@ -1,23 +1,5 @@
-# Python
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-
-# Virtual Environments
 venv/
+__pycache__/
+*.pyc
 .env
-
-# Logs
-*.log
-
-# Pycache folders
-**/__pycache__/
-
-# OS / editor files
 .DS_Store
-.vscode/
-.idea/
-
-# Output files
-*.sqlite
